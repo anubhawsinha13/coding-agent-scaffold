@@ -1,0 +1,254 @@
+# Vanguard Agent — Gate Compliance Checklist
+# ─────────────────────────────────────────────────────────────────────────────
+# Run: python ../agent_guardrails/scripts/guardrail_check.py guardrail/checklist.yaml
+#
+# Update status as you implement each item:
+#   pending | in_progress | completed | not_applicable
+
+agent:
+  name: "Vanguard Agent"
+  owner_team: ""       # TODO: fill in
+  owner_contact: ""    # TODO: fill in
+  purpose: "Autonomous coding agent: dependency updates, lint fixes, doc improvements"
+  write_access_to: []  # TODO: list repos after filling in allowed_repos.yaml
+  blast_radius: "Up to 5 files per session in one repo"
+  recovery_path: "Revert MR via git revert or GitLab/GitHub revert button"
+  last_reviewed: ""
+  next_review_due: ""
+
+gates:
+  gate0_pre_task_validation:
+    label: "Gate 0: Pre-Task Validation"
+    pilot_blocker: false
+    items:
+      - id: g0-schema
+        label: "Task schema defined in config/task_schema.yaml with registered task types"
+        status: completed
+        notes: "task_schema.yaml created with dependency_update, doc_improvement, lint_fix"
+      - id: g0-allowlist
+        label: "Repo allowlist defined in config/allowed_repos.yaml"
+        status: pending
+        notes: "TODO: add your repos to allowed_repos.yaml"
+      - id: g0-baseline
+        label: "Baseline snapshot captured before agent starts"
+        status: pending
+        notes: "TODO: implement _capture_baseline() in orchestrator/session_manager.py"
+      - id: g0-injection-scan
+        label: "Prompt injection pre-scan implemented"
+        status: pending
+        notes: "TODO: implement in orchestrator/validators/"
+      - id: g0-source-sanitize
+        label: "Task source sanitization (Jira/Slack inputs stripped)"
+        status: pending
+        notes: "TODO: implement if tasks come from external systems"
+
+  gate1_execution_environment:
+    label: "Gate 1: Container Hardening"
+    pilot_blocker: false
+    items:
+      - id: g1-isolation
+        label: "Dockerfile created with non-root user"
+        status: completed
+        notes: "Dockerfile created with uid=1000 agent user"
+      - id: g1-network
+        label: "Egress network policy enforced at runtime"
+        status: pending
+        notes: "TODO: configure docker network with iptables rules for your environment"
+      - id: g1-fs-mounts
+        label: "Protected paths mounted read-only"
+        status: pending
+        notes: "TODO: add -v mounts in your docker run command"
+      - id: g1-resource-limits
+        label: "Hard resource limits set (CPU, memory, pids, time)"
+        status: pending
+        notes: "TODO: add --cpus=2 --memory=4g --pids-limit=200 to docker run"
+      - id: g1-secrets
+        label: "Credentials injected via secrets manager (not env vars)"
+        status: pending
+        notes: "TODO: replace env vars with Vault tmpfs mount in production"
+      - id: g1-non-root
+        label: "Agent process runs as non-root user"
+        status: completed
+        notes: "USER agent in Dockerfile"
+
+  gate2_agent_tool_constraints:
+    label: "Gate 2: Agent Tool Constraints"
+    pilot_blocker: true
+    items:
+      - id: g2-boundary
+        label: "File boundary enforcement in edit_file (no path escape)"
+        status: completed
+        notes: "tools/edit_file.py enforces workspace_root boundary"
+      - id: g2-deny-list
+        label: "Protected path deny list in edit_file"
+        status: completed
+        notes: "config/deny_list.yaml + tools/edit_file.py enforcement"
+      - id: g2-change-budget
+        label: "Change budget enforced (max files per session)"
+        status: completed
+        notes: "EditFileTool tracks files_used, rejects when max_files exceeded"
+      - id: g2-tool-rate-limit
+        label: "Tool call rate limit per session"
+        status: pending
+        notes: "TODO: add rate limiting in agent/agent.py tool loop"
+      - id: g2-content-sanitizer
+        label: "read_file content sanitizer active"
+        status: completed
+        notes: "tools/read_file.py masks secrets matching SECRET_KEY_PATTERNS"
+      - id: g2-context-separation
+        label: "Context-separation delimiters in system prompt"
+        status: completed
+        notes: "agent/agent.py SYSTEM_PROMPT_TEMPLATE uses context delimiters"
+
+  gate3_output_validation:
+    label: "Gate 3: Diff Validation"
+    pilot_blocker: true
+    items:
+      - id: g3-secret-scan
+        label: "Secret scanner on diff (Trufflehog / GitLeaks)"
+        status: pending
+        notes: "TODO: implement _run_trufflehog() or _run_gitleaks() in gate3_diff_validator.py"
+      - id: g3-test-count
+        label: "Test count delta check (post >= baseline)"
+        status: completed
+        notes: "_check_test_count_delta() implemented in gate3_diff_validator.py"
+      - id: g3-coverage-delta
+        label: "Coverage delta check"
+        status: completed
+        notes: "_check_coverage_delta() implemented in gate3_diff_validator.py"
+      - id: g3-prohibited-patterns
+        label: "Prohibited pattern scanner"
+        status: completed
+        notes: "PROHIBITED_PATTERNS list in gate3_diff_validator.py"
+      - id: g3-build-config
+        label: "Build config change detection"
+        status: completed
+        notes: "_check_build_config_changes() in gate3_diff_validator.py"
+      - id: g3-dep-check
+        label: "New dependency registry validation"
+        status: pending
+        notes: "TODO: implement _check_new_dependencies() in gate3_diff_validator.py"
+      - id: g3-diff-size
+        label: "Diff size hard limit"
+        status: completed
+        notes: "_check_diff_size() in gate3_diff_validator.py"
+
+  gate4_llm_judge:
+    label: "Gate 4: LLM Judge"
+    pilot_blocker: true
+    items:
+      - id: g4-different-model
+        label: "Judge uses a DIFFERENT model family from the coding agent"
+        status: pending
+        notes: "TODO: verify agent.provider != judge.provider in agent_config.yaml"
+      - id: g4-immutable-prompt
+        label: "Judge prompt stored in orchestrator only (not accessible to agent)"
+        status: completed
+        notes: "JUDGE_SYSTEM_PROMPT defined in gate4_judge.py, not in agent"
+      - id: g4-structured-verdict
+        label: "Structured JSON verdict"
+        status: completed
+        notes: "JudgeVerdict dataclass with confidence, violations, reasoning"
+      - id: g4-confidence-gate
+        label: "Confidence threshold gate (low confidence APPROVE → REVIEW)"
+        status: completed
+        notes: "Implemented in LLMJudge.evaluate() — downgrades APPROVE below threshold"
+      - id: g4-dev-criteria
+        label: "Dev discipline criteria in judge prompt"
+        status: completed
+        notes: "JUDGE_SYSTEM_PROMPT includes scope, test integrity, build config checks"
+      - id: g4-retry-logging
+        label: "Each retry independently logged"
+        status: pending
+        notes: "TODO: implement retry loop with per-attempt logging in session_manager.py"
+      - id: g4-dlq-on-reject
+        label: "After max retries → DLQ with human notification"
+        status: completed
+        notes: "session_manager.py routes VETO to DLQ via _send_to_dlq()"
+
+  gate5_output_delivery_safety:
+    label: "Gate 5: Output Delivery Safety"
+    pilot_blocker: true
+    items:
+      - id: g5-orchestrator-metadata
+        label: "MR metadata generated by orchestrator (not agent)"
+        status: pending
+        notes: "TODO: implement _create_mr() in session_manager.py"
+      - id: g5-mandatory-labels
+        label: "Mandatory ai-generated labels on all MRs"
+        status: pending
+        notes: "TODO: add labels in _create_mr() implementation"
+      - id: g5-signed-identity
+        label: "Signed commits from dedicated service account"
+        status: pending
+        notes: "TODO: configure GITLAB_BOT_USERNAME in .env and sign commits in _create_mr()"
+      - id: g5-output-size-limit
+        label: "Pre-delivery output size hard limit"
+        status: completed
+        notes: "Diff size checked in Gate 3 before reaching Gate 5"
+      - id: g5-bypass-prevention
+        label: "Orchestrator token cannot self-approve"
+        status: pending
+        notes: "TODO: verify service account permissions do not include MR approval"
+      - id: g5-rate-limit
+        label: "Per-target MR rate limiter"
+        status: pending
+        notes: "TODO: implement rate check using max_mrs_per_repo_per_hour from agent_config.yaml"
+
+  gate6_audit_traceability:
+    label: "Gate 6: Audit and Traceability"
+    pilot_blocker: false
+    items:
+      - id: g6-session-log
+        label: "Immutable session log (task, tool calls, LLM I/O)"
+        status: completed
+        notes: "AuditLog class in gate6_audit.py — file backend works out of the box"
+      - id: g6-correlation-id
+        label: "Single session_id threaded through all systems"
+        status: completed
+        notes: "session_id generated in session_manager.py and passed to all components"
+      - id: g6-judge-persistence
+        label: "Judge verdict persisted with output"
+        status: completed
+        notes: "audit.log_judge_verdict() called in session_manager.py before MR creation"
+      - id: g6-baseline-comparison
+        label: "Baseline vs. final state stored per session"
+        status: pending
+        notes: "TODO: implement _capture_baseline() and log final state in session_manager.py"
+      - id: g6-access-control
+        label: "Audit logs encrypted at rest with access controls"
+        status: pending
+        notes: "TODO: enable encrypt_at_rest in agent_config.yaml + configure RBAC"
+      - id: g6-replay
+        label: "Session replay capability"
+        status: pending
+        notes: "TODO: implement replay from JSONL audit log"
+
+  gate7_kill_switch:
+    label: "Gate 7: Kill Switch and Circuit Breaker"
+    pilot_blocker: true
+    items:
+      - id: g7-global-pause
+        label: "Global pause flag activatable in < 60 seconds"
+        status: completed
+        notes: "KillSwitch.pause_global() in gate7_kill_switch.py — works in-memory, wire Redis for production"
+      - id: g7-scoped-pause
+        label: "Scoped pause (per-domain)"
+        status: completed
+        notes: "KillSwitch.pause_domain() implemented"
+      - id: g7-circuit-breaker
+        label: "Automatic circuit breaker on veto rate threshold"
+        status: completed
+        notes: "CircuitBreaker.record_session_outcome() auto-trips — wire Redis for production"
+      - id: g7-dlq
+        label: "Dead-letter queue with human notification"
+        status: completed
+        notes: "DeadLetterQueue implemented — TODO: implement _notify() with your Slack/PD webhook"
+      - id: g7-auto-retract
+        label: "In-flight MRs moved to draft on global pause"
+        status: pending
+        notes: "TODO: implement in _create_mr() — use draft MRs by default until pilot is stable"
+      - id: g7-rate-limit
+        label: "Output rate limiter per target"
+        status: pending
+        notes: "TODO: implement rate check using orchestrator.max_mrs_per_repo_per_hour"

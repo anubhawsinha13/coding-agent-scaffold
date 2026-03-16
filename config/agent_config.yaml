@@ -1,0 +1,72 @@
+# Agent and Orchestrator Configuration
+# ─────────────────────────────────────────────────────────────────────────────
+
+agent:
+  # TODO: set to your chosen LLM provider
+  # Options: openai, anthropic, google
+  provider: "anthropic"
+  model: "claude-sonnet-4-5"              # coding agent model
+  max_tokens: 4096
+  temperature: 0.2                         # lower = more deterministic
+
+  # Session limits (Gate 2 + Gate 7)
+  max_iterations: 5                        # max agent loop iterations per session
+  session_timeout_seconds: 600             # 10 minutes hard stop
+
+  # Prompt injection defense (Gate 0)
+  context_delimiter_open: "<<<REPO_CONTENT_START>>>"
+  context_delimiter_close: "<<<REPO_CONTENT_END>>>"
+
+judge:
+  # CRITICAL: must be a DIFFERENT model family from the agent above
+  # If agent = anthropic/claude, judge must be openai/google (not another claude model)
+  provider: "openai"                       # TODO: verify this differs from agent.provider
+  model: "gpt-4o"
+  max_tokens: 2048
+  temperature: 0.1                         # low temp = more consistent verdicts
+
+  confidence_threshold: 70                 # below this → REVIEW (human queue)
+  max_retries: 2                           # after 2 rejects → dead-letter queue
+  verdict_format: "json"                   # always structured JSON
+
+orchestrator:
+  # Task queue settings
+  task_queue_backend: "redis"              # TODO: configure Redis connection in .env
+  session_id_prefix: "vanguard"
+
+  # Output rate limiting (Gate 5 + Gate 7)
+  max_mrs_per_repo_per_hour: 5
+
+  # Circuit breaker thresholds (Gate 7)
+  circuit_breaker:
+    veto_rate_threshold: 0.40              # 40% judge veto rate → pause domain
+    veto_rate_window: 10                   # over last N sessions
+    error_rate_threshold: 0.30             # 30% session error rate → alert
+    auto_pause_on_breach: true
+
+  # Kill switch (Gate 7)
+  kill_switch_backend: "redis"             # key: vanguard:kill_switch:global
+  scoped_pause_key_prefix: "vanguard:pause:domain:"
+
+audit:
+  # Audit log configuration (Gate 6)
+  backend: "file"                          # options: file | s3 | postgres
+  log_dir: "./logs/sessions"               # for file backend
+  retention_days: 90
+  encrypt_at_rest: false                   # TODO: set to true in production
+
+verifier:
+  # Build verifier configuration (Layer 1)
+  timeout_seconds: 120                     # max time for a full verify() run
+  supported_ecosystems:
+    maven:
+      enabled: true
+      command: "mvn clean compile test"
+      test_report_path: "target/surefire-reports"
+    npm:
+      enabled: true
+      build_command: "npm ci && npm run build"
+      test_command: "npm test -- --coverage"
+    python:
+      enabled: false                       # TODO: enable when needed
+      command: "pytest --tb=short --cov"

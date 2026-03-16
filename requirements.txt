@@ -1,0 +1,21 @@
+# Vanguard Agent — Python Dependencies
+# ─────────────────────────────────────────────────────────────────────────────
+# Core dependencies. Pin versions for reproducible builds.
+# TODO: pin to specific versions once you've validated your setup.
+
+# ─── LLM Providers ───────────────────────────────────────────────────────────
+anthropic>=0.25.0          # Coding agent (Claude)
+openai>=1.30.0             # LLM Judge (GPT-4o)
+# google-generativeai>=0.5.0  # Uncomment if using Gemini as judge
+
+# ─── Infrastructure ───────────────────────────────────────────────────────────
+redis>=5.0.0               # Kill switch, task queue, circuit breaker state
+pyyaml>=6.0                # Config file parsing
+
+# ─── Security scanning (Gate 3: secret scanner) ──────────────────────────────
+# trufflehog>=3.0.0         # Uncomment and install: pip install trufflehog
+# gitleaks is a Go binary — install separately: brew install gitleaks
+
+# ─── Utilities ────────────────────────────────────────────────────────────────
+python-dotenv>=1.0.0       # Load .env file
+requests>=2.31.0           # HTTP client for notifications (Slack, etc.)

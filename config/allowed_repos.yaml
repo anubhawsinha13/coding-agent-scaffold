@@ -1,0 +1,34 @@
+# Gate 0: Repository Allowlist
+# ─────────────────────────────────────────────────────────────────────────────
+# The agent can ONLY operate on repositories listed here.
+# Any task targeting an unlisted repo is rejected at Gate 0 before execution.
+#
+# Start with your safest, most predictable repo (best test coverage,
+# low production criticality). Add repos after 20+ successful sessions.
+
+repos:
+  # TODO: replace this example with your actual repos
+  - id: "my-org/example-service"
+    description: "Example service — best test coverage, safe for pilot"
+    allowed_task_types:
+      - dependency_update
+      - lint_fix
+      # - doc_improvement   # uncomment after 20 successful dependency_update sessions
+    branch_policy:
+      base_branch: "main"
+      agent_branch_prefix: "agent/"   # agent creates branches like agent/session-{id}
+      protected_branches:
+        - "main"
+        - "release/*"
+        - "hotfix/*"
+
+  # TODO: add more repos following this pattern after pilot success
+  # - id: "my-org/another-service"
+  #   description: "Second repo, added after pilot metrics were healthy"
+  #   allowed_task_types:
+  #     - dependency_update
+  #   branch_policy:
+  #     base_branch: "main"
+  #     agent_branch_prefix: "agent/"
+  #     protected_branches:
+  #       - "main"

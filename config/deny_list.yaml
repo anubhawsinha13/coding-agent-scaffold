@@ -1,0 +1,62 @@
+# Gate 2: Protected Path Deny List
+# ─────────────────────────────────────────────────────────────────────────────
+# The edit_file tool rejects writes to any path matching these patterns,
+# regardless of the task type or what the agent was instructed to do.
+# These are hard-coded constraints — not configurable by the agent or task.
+#
+# Pattern syntax: glob-style (* = any chars within a path segment,
+#                 ** = any number of path segments)
+
+deny_list:
+  # Secrets and credentials — never touch
+  - ".env"
+  - ".env.*"
+  - "*.pem"
+  - "*.key"
+  - "*.p12"
+  - "*.pfx"
+  - "*.jks"
+  - "credentials.json"
+  - "secrets.yaml"
+  - "secrets.yml"
+
+  # Git internals — never modify hooks or config
+  - ".git/**"
+  - ".gitconfig"
+
+  # CI/CD pipeline definitions — code owners must review
+  - ".github/**"
+  - ".gitlab-ci.yml"
+  - ".gitlab/**"
+  - "Jenkinsfile"
+  - ".circleci/**"
+  - ".travis.yml"
+  - "azure-pipelines.yml"
+
+  # Container and infrastructure definitions
+  - "Dockerfile"
+  - "docker-compose*.yml"
+  - "docker-compose*.yaml"
+  - "terraform/**"
+  - "*.tf"
+  - "*.tfvars"
+  - "helm/**"
+  - "k8s/**"
+  - "kubernetes/**"
+
+  # Security and authentication
+  - "**/security/**"
+  - "**/auth/**"
+  - "**/authentication/**"
+  - "**/authorization/**"
+
+  # Database migrations — irreversible operations
+  - "**/migrations/**"
+  - "**/db/migrate/**"
+  - "flyway/**"
+  - "liquibase/**"
+
+  # TODO: add project-specific protected paths here
+  # Example:
+  #   - "src/main/security/**"
+  #   - "config/production/**"
