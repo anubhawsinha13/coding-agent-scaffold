@@ -32,7 +32,7 @@ judge:
 orchestrator:
   # Task queue settings
   task_queue_backend: "redis"              # TODO: configure Redis connection in .env
-  session_id_prefix: "vanguard"
+  session_id_prefix: "agent-scaffold"
 
   # Output rate limiting (Gate 5 + Gate 7)
   max_mrs_per_repo_per_hour: 5
@@ -45,8 +45,8 @@ orchestrator:
     auto_pause_on_breach: true
 
   # Kill switch (Gate 7)
-  kill_switch_backend: "redis"             # key: vanguard:kill_switch:global
-  scoped_pause_key_prefix: "vanguard:pause:domain:"
+  kill_switch_backend: "redis"             # key: agent-scaffold:kill_switch:global
+  scoped_pause_key_prefix: "agent-scaffold:pause:domain:"
 
 audit:
   # Audit log configuration (Gate 6)

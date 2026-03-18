@@ -1,4 +1,4 @@
-# Vanguard Agent — Python Dependencies
+# coding-agent-scaffold — Python Dependencies
 # ─────────────────────────────────────────────────────────────────────────────
 # Core dependencies. Pin versions for reproducible builds.
 # TODO: pin to specific versions once you've validated your setup.

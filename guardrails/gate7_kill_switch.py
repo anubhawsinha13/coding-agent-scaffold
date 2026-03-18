@@ -49,16 +49,16 @@ class KillSwitch:
     Gate 7: Global and scoped kill switch.
 
     Backed by Redis by default. The global key is:
-        vanguard:kill_switch:global  →  "active" | "paused"
+        agent-scaffold:kill_switch:global  →  "active" | "paused"
 
     Domain-scoped keys:
-        vanguard:pause:domain:{domain_id}  →  "1" (present = paused)
+        agent-scaffold:pause:domain:{domain_id}  →  "1" (present = paused)
 
     TODO: replace the in-memory stub with your Redis client.
     """
 
-    GLOBAL_KEY = "vanguard:kill_switch:global"
-    DOMAIN_PREFIX = "vanguard:pause:domain:"
+    GLOBAL_KEY = "agent-scaffold:kill_switch:global"
+    DOMAIN_PREFIX = "agent-scaffold:pause:domain:"
 
     def __init__(self, redis_client=None):
         # TODO: inject your Redis client here

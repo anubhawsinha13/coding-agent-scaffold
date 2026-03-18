@@ -1,4 +1,4 @@
-# Vanguard Agent — Autonomous Coding Agent Skeleton
+# coding-agent-scaffold — Autonomous Coding Agent Skeleton
 
 > A production-ready starter skeleton for building autonomous coding agents.
 > All 8 guardrail gates are wired in from day one.
@@ -19,7 +19,7 @@ An autonomous coding agent takes a task (e.g., "update dependency X to version Y
 ## Architecture
 
 ```
-Vanguard_agent/
+coding-agent-scaffold/
 ├── config/
 │   ├── task_schema.yaml        Gate 0: task type definitions + change budgets
 │   ├── allowed_repos.yaml      Gate 0: repo allowlist (agent can ONLY touch these)
@@ -78,7 +78,7 @@ Vanguard_agent/
 
 ```bash
 git clone <this-repo>
-cd Vanguard_agent
+cd coding-agent-scaffold
 pip install -r requirements.txt
 cp .env.example .env
 # Fill in .env with your API keys

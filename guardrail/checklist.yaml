@@ -1,4 +1,4 @@
-# Vanguard Agent — Gate Compliance Checklist
+# coding-agent-scaffold — Gate Compliance Checklist
 # ─────────────────────────────────────────────────────────────────────────────
 # Run: python ../agent_guardrails/scripts/guardrail_check.py guardrail/checklist.yaml
 #
@@ -6,7 +6,7 @@
 #   pending | in_progress | completed | not_applicable
 
 agent:
-  name: "Vanguard Agent"
+  name: "coding-agent-scaffold"
   owner_team: ""       # TODO: fill in
   owner_contact: ""    # TODO: fill in
   purpose: "Autonomous coding agent: dependency updates, lint fixes, doc improvements"

@@ -56,7 +56,7 @@ class SessionManager:
         diff_validator: DiffValidator,
         judge: LLMJudge,
         audit_log: AuditLog,
-        workspace_base: Path = Path("/tmp/vanguard"),
+        workspace_base: Path = Path("/tmp/agent-scaffold"),
         max_files_per_session: int = 5,
     ):
         self.kill_switch = kill_switch
@@ -73,7 +73,7 @@ class SessionManager:
 
         Returns a session result dict with outcome, session_id, and relevant details.
         """
-        session_id = f"vanguard-{uuid.uuid4().hex[:12]}"
+        session_id = f"agent-scaffold-{uuid.uuid4().hex[:12]}"
         domain = task.get("repo", "unknown")
         start_ms = int(time.monotonic() * 1000)
 
@@ -188,11 +188,11 @@ class SessionManager:
         TODO: implement git clone using your credential manager.
 
         Example:
-            workspace = Path(tempfile.mkdtemp(prefix=f"vanguard-{session_id}-"))
+            workspace = Path(tempfile.mkdtemp(prefix=f"agent-scaffold-{session_id}-"))
             subprocess.run(["git", "clone", repo_url, str(workspace)], check=True)
             return workspace
         """
-        workspace = Path(tempfile.mkdtemp(prefix=f"vanguard-{session_id}-"))
+        workspace = Path(tempfile.mkdtemp(prefix=f"agent-scaffold-{session_id}-"))
         logger.info("[%s] Workspace: %s (stub — implement _clone_repo)", session_id, workspace)
         return workspace
 
